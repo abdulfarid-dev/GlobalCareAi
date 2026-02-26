@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AlhindMedicare AI</title>
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Socket.io -->
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+</head>
+
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+
+  <div class="bg-white w-full max-w-2xl h-[600px] rounded-xl shadow-xl flex flex-col">
+
+    <!-- Header -->
+    <div class="bg-blue-600 text-white text-center py-4 rounded-t-xl">
+      <h1 class="text-xl font-semibold">AlhindMedicare AI Assistant</h1>
+    </div>
+
+    <!-- Chat Area -->
+    <div id="chatBox" class="flex-1 p-4 overflow-y-auto space-y-3 bg-gray-50"></div>
+
+    <!-- Human Button -->
+    <div class="px-4 pb-2">
+      <button id="humanBtn" class="text-blue-600 text-sm underline">
+        🔘 Talk to Human Advisor
+      </button>
+    </div>
+
+    <!-- Input Area -->
+    <div class="flex gap-2 p-4 border-t">
+      <input
+        id="userInput"
+        type="text"
+        placeholder="Ask about doctors, hospitals, visa..."
+        class="flex-1 border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
+      />
+      <button id="sendBtn"
+        class="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 transition">
+        Send
+      </button>
+    </div>
+
+  </div>
+<script>
+
+/* =====================================================
+   BASIC DOM ELEMENTS
+===================================================== */
+
+const chatBox = document.getElementById("chatBox");
+const input = document.getElementById("userInput");
+const sendBtn = document.getElementById("sendBtn");
+const humanBtn = document.getElementById("humanBtn");
+
+let isLoading = false;
+let humanActive = false;
+
+/* =====================================================
+   SOUND SETUP (Clean Version)
+===================================================== */
+
+const messageSound = new Audio("/sounds/message.mp3");
+const alarmSound = new Audio("/sounds/alarm.mp3");
+
+messageSound.preload = "auto";
+alarmSound.preload = "auto";
+
+messageSound.volume = 0.4;
+alarmSound.volume = 0.8;
+
+function playMessageSound() {
+  messageSound.currentTime = 0;
+  messageSound.play().catch(() => {});
+}
+
+function playAlarmSound() {
+  alarmSound.currentTime = 0;
+  alarmSound.play().catch(() => {});
+}
+
+/* =====================================================
+   SOCKET CONNECTION
+===================================================== */
+
+const socket = io("http://localhost:5000");
+const roomId = "room_" + Date.now();
+
+socket.emit("joinRoom", roomId);
+
+// Receive message from human
+// Receive message (from admin/human)
+socket.on("receiveMessage", (data) => {
+
+  // Ignore own messages
+  if (data.sender === "user") return;
+
+  playMessageSound();   // 🔔 play on incoming message
+
+  addMessage(data.message, data.sender);
+});
+
+
+// When chat ended by admin
+socket.on("chatEnded", () => {
+
+  playMessageSound();   // 🔔 same sound on end
+
+  addMessage("Human advisor left. You are now connected to AI.", "bot");
+
+  humanActive = false;
+});
+
+
+/* =====================================================
+   UI HELPERS
+===================================================== */
+
+function scrollToBottom() {
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function createBubble(sender) {
+
+  const wrapper = document.createElement("div");
+  wrapper.className = sender === "user"
+    ? "flex justify-end"
+    : "flex justify-start";
+
+  const bubble = document.createElement("div");
+
+  if (sender === "user") {
+    bubble.className = "bg-blue-600 text-white px-4 py-2 rounded-xl max-w-[75%]";
+  } else if (sender === "human") {
+    bubble.className = "bg-green-200 text-black px-4 py-2 rounded-xl max-w-[75%]";
+  } else {
+    bubble.className = "bg-gray-200 text-black px-4 py-2 rounded-xl max-w-[75%]";
+  }
+
+  wrapper.appendChild(bubble);
+  chatBox.appendChild(wrapper);
+  scrollToBottom();
+
+  return bubble;
+}
+
+function addMessage(text, sender = "bot") {
+  const bubble = createBubble(sender);
+  bubble.innerText = text;
+}
+
+/* =====================================================
+   HUMAN TAKEOVER
+===================================================== */
+
+humanBtn.addEventListener("click", () => {
+
+  humanActive = true;
+
+  addMessage("Connecting you to human advisor...", "bot");
+
+  // 🔔 Play alarm immediately (user click so browser allows)
+  // playAlarmSound();
+
+  socket.emit("requestHuman", roomId);
+});
+
+/* =====================================================
+   SEND MESSAGE
+===================================================== */
+
+async function sendMessage() {
+
+  const message = input.value.trim();
+  if (!message || isLoading) return;
+
+  // addMessage(message, "user");
+  
+  playMessageSound();
+  input.value = "";
+
+  // If human active → use socket
+  if (humanActive) {
+    socket.emit("sendMessage", {
+      roomId,
+      sender: "user",
+      message
+    });
+    return;
+  }
+
+  // AI Mode
+  isLoading = true;
+  sendBtn.disabled = true;
+
+  const botBubble = createBubble("bot");
+
+  try {
+
+    const response = await fetch("http://localhost:5000/api/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ message, roomId })
+    });
+
+    if (!response.body) {
+      botBubble.innerText = "Streaming not supported.";
+      return;
+    }
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const chunk = decoder.decode(value);
+      botBubble.innerText += chunk;
+      scrollToBottom();
+    }
+
+  } catch (error) {
+    botBubble.innerText = "Server not responding.";
+  }
+
+  isLoading = false;
+  sendBtn.disabled = false;
+}
+
+/* =====================================================
+   EVENTS
+===================================================== */
+
+sendBtn.addEventListener("click", sendMessage);
+
+input.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") sendMessage();
+});
+
+/* =====================================================
+   WELCOME MESSAGE
+===================================================== */
+
+addMessage("Hello 👋 I am your AlhindMedicare AI Assistant.\nHow can I help you today?");
+
+</script>
+
+
+
+</body>
+</html>

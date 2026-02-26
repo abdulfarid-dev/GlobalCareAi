@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Dashboard - AlhindMedicare</title>
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Socket -->
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen flex items-center justify-center">
+
+  <div class="bg-white w-full max-w-3xl h-[650px] rounded-xl shadow-xl flex flex-col">
+
+    <!-- Header -->
+    <div class="bg-green-600 text-white text-center py-4 rounded-t-xl">
+      <h1 class="text-xl font-semibold">Admin Support Panel</h1>
+    </div>
+
+    <!-- Status -->
+    <div id="statusBar" class="bg-gray-200 text-center py-2 text-sm">
+      Waiting for user request...
+    </div>
+
+    <!-- Chat Area -->
+    <div id="chatBox" class="flex-1 p-4 overflow-y-auto space-y-3 bg-gray-50"></div>
+
+    <!-- Input -->
+    <div class="flex gap-2 p-4 border-t">
+      <input
+        id="msg"
+        type="text"
+        placeholder="Type reply..."
+        class="flex-1 border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-400"
+      />
+      <button
+        id="sendBtn"
+        class="bg-green-600 text-white px-5 py-2 rounded-lg hover:bg-green-700 transition"
+      >
+        Send
+      </button>
+      <button id="endBtn"
+  class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600">
+  End Chat
+</button>
+
+    </div>
+
+  </div>
+
+<script>
+
+/* =====================================================
+   BASIC SETUP
+===================================================== */
+
+const socket = io("http://localhost:5000");
+
+const chatBox = document.getElementById("chatBox");
+const statusBar = document.getElementById("statusBar");
+const input = document.getElementById("msg");
+const sendBtn = document.getElementById("sendBtn");
+const endBtn = document.getElementById("endBtn");
+
+let currentRoom = null;
+
+/* =====================================================
+   SOUND SETUP (Simple & Clean)
+===================================================== */
+
+const messageSound = new Audio("/sounds/message.mp3");
+const alarmSound = new Audio("/sounds/alarm.mp3");
+
+messageSound.preload = "auto";
+alarmSound.preload = "auto";
+
+messageSound.volume = 0.4;
+alarmSound.volume = 0.8;
+
+function playMessageSound() {
+  messageSound.currentTime = 0;
+  messageSound.play().catch(() => {});
+}
+
+function playAlarmSound() {
+  alarmSound.currentTime = 0;
+  alarmSound.play().catch(() => {});
+}
+
+/* =====================================================
+   UI HELPERS
+===================================================== */
+
+function scrollToBottom() {
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function addMessage(text, sender) {
+
+  const wrapper = document.createElement("div");
+  wrapper.className = sender === "human"
+    ? "flex justify-end"
+    : "flex justify-start";
+
+  const bubble = document.createElement("div");
+
+  if (sender === "human") {
+    bubble.className = "bg-green-600 text-white px-4 py-2 rounded-xl max-w-[75%]";
+  } else {
+    bubble.className = "bg-gray-300 text-black px-4 py-2 rounded-xl max-w-[75%]";
+  }
+
+  bubble.innerText = text;
+
+  wrapper.appendChild(bubble);
+  chatBox.appendChild(wrapper);
+
+  scrollToBottom();
+}
+
+/* =====================================================
+   SOCKET EVENTS
+===================================================== */
+
+// When user requests human
+socket.on("newHumanRequest", (roomId) => {
+
+  currentRoom = roomId;
+
+  socket.emit("joinRoom", roomId);
+
+  statusBar.innerText = "Connected to Room: " + roomId;
+  statusBar.className = "bg-green-100 text-green-700 text-center py-2 text-sm";
+
+  playAlarmSound();  // 🔔 Notification for new request
+});
+
+// Receive message
+socket.on("receiveMessage", (data) => {
+
+  if (data.sender !== "human") {
+    playMessageSound()
+  }
+
+  addMessage(data.message, data.sender);
+});
+
+/* =====================================================
+   SEND MESSAGE
+===================================================== */
+
+function sendMessage() {
+
+  if (!currentRoom) {
+    alert("No active chat.");
+    return;
+  }
+
+  const message = input.value.trim();
+  if (!message) return;
+
+  // addMessage(message, "human"); // show instantly
+
+  socket.emit("sendMessage", {
+    roomId: currentRoom,
+    sender: "human",
+    message
+  });
+
+  input.value = "";
+}
+
+
+sendBtn.addEventListener("click", sendMessage);
+
+input.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") sendMessage();
+});
+
+/* =====================================================
+   END CHAT
+===================================================== */
+
+endBtn.addEventListener("click", () => {
+
+  if (!currentRoom) return;
+
+   playMessageSound()  // 🔔 play sound immediately
+
+  socket.emit("endChat", currentRoom);
+
+  statusBar.innerText = "Chat Ended";
+  statusBar.className = "bg-gray-200 text-center py-2 text-sm";
+
+  currentRoom = null;
+});
+
+
+</script>
+
+
+</body>
+</html>

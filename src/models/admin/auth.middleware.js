@@ -1,0 +1,73 @@
+
+
+
+import jwt from "jsonwebtoken";
+
+export const verifyAdmin = (req, res, next) => {
+  try {
+    // 1️⃣ Get token from cookies
+    const token = req.cookies?.adminToken;
+
+    if (!token) {
+      return res.status(401).json({
+        success: false,
+        message: "Access denied. No token provided.",
+      });
+    }
+
+    // 2️⃣ Verify token using ENV secret
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+    // 3️⃣ Role check
+    if (decoded.role !== "admin") {
+      return res.status(403).json({
+        success: false,
+        message: "Forbidden. Admin access only.",
+      });
+    }
+
+    // 4️⃣ Attach admin info to request
+    req.admin = decoded;
+
+    next();
+  } catch (error) {
+    return res.status(401).json({
+      success: false,
+      message: "Invalid or expired token.",
+    });
+  }
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+// import jwt from "jsonwebtoken";
+
+// export const verifyAdmin = (req, res, next) => {
+//   const token = req.cookies.adminToken;
+
+//   if (!token) {
+//     return res.status(401).json({ message: "Unauthorized" });
+//   }
+
+//   try {
+//     const decoded = jwt.verify(token, "SUPER_SECRET_KEY");
+
+//     if (decoded.role !== "admin") {
+//       return res.status(403).json({ message: "Forbidden" });
+//     }
+
+//     next();
+//   } catch (error) {
+//     return res.status(401).json({ message: "Invalid token" });
+//   }
+// };

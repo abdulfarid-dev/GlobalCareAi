@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add Hospital</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen p-6">
+
+  <div class="max-w-5xl mx-auto bg-white shadow-xl rounded-xl p-8">
+
+    <h2 class="text-3xl font-bold mb-6 text-blue-600">
+      Add Hospital
+    </h2>
+
+    <form id="hospitalForm" class="space-y-6">
+
+      <!-- Basic Info -->
+      <div class="grid md:grid-cols-2 gap-6">
+
+        <div>
+          <label class="block font-medium mb-1">Hospital Name</label>
+          <input type="text" name="name"
+            class="w-full border rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none" required>
+        </div>
+
+        <div>
+          <label class="block font-medium mb-1">Slug</label>
+          <input type="text" name="slug"
+            class="w-full border rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none" required>
+        </div>
+
+        <div>
+          <label class="block font-medium mb-1">Type</label>
+          <select name="type"
+            class="w-full border rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none">
+            <option value="Multi-Specialty">Multi-Specialty</option>
+            <option value="Super-Specialty">Super-Specialty</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block font-medium mb-1">Established Year</label>
+          <input type="number" name="establishedYear"
+            class="w-full border rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none">
+        </div>
+
+        <div>
+          <label class="block font-medium mb-1">Bed Capacity</label>
+          <input type="number" name="bedCapacity"
+            class="w-full border rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none">
+        </div>
+
+      </div>
+
+      <!-- Location -->
+      <div>
+        <h3 class="text-xl font-semibold mb-3 text-gray-700">Location</h3>
+
+        <div class="grid md:grid-cols-2 gap-6">
+
+          <input type="text" name="address" placeholder="Address"
+            class="border rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none">
+
+          <input type="text" name="city" placeholder="City"
+            class="border rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none">
+
+          <input type="text" name="state" placeholder="State"
+            class="border rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none">
+
+          <input type="text" name="country" value="India"
+            class="border rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none">
+        </div>
+      </div>
+
+      <!-- Specialties -->
+      <div>
+        <label class="block font-medium mb-1">Specialties (comma separated)</label>
+        <input type="text" name="specialties"
+          placeholder="Cardiology, Oncology, Orthopedics"
+          class="w-full border rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none">
+      </div>
+
+      <!-- Accreditations -->
+      <div>
+        <label class="block font-medium mb-1">Accreditations (comma separated)</label>
+        <input type="text" name="accreditations"
+          placeholder="NABH, JCI"
+          class="w-full border rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none">
+      </div>
+
+      <!-- International Services -->
+      <div>
+        <h3 class="text-xl font-semibold mb-3 text-gray-700">
+          International Patient Services
+        </h3>
+
+        <div class="grid md:grid-cols-2 gap-4">
+
+          <label class="flex items-center space-x-2">
+            <input type="checkbox" name="visaAssistance" class="h-5 w-5">
+            <span>Visa Assistance</span>
+          </label>
+
+          <label class="flex items-center space-x-2">
+            <input type="checkbox" name="airportPickup" class="h-5 w-5">
+            <span>Airport Pickup</span>
+          </label>
+
+          <label class="flex items-center space-x-2">
+            <input type="checkbox" name="translatorService" class="h-5 w-5">
+            <span>Translator Service</span>
+          </label>
+
+          <label class="flex items-center space-x-2">
+            <input type="checkbox" name="accommodationSupport" class="h-5 w-5">
+            <span>Accommodation Support</span>
+          </label>
+
+        </div>
+      </div>
+
+      <!-- Contact -->
+      <div class="grid md:grid-cols-2 gap-6">
+
+        <input type="text" name="phone" placeholder="Phone"
+          class="border rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none">
+
+        <input type="email" name="email" placeholder="Email"
+          class="border rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none">
+
+        <input type="text" name="website" placeholder="Website"
+          class="border rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none">
+
+      </div>
+
+      <!-- About -->
+      <div>
+        <label class="block font-medium mb-1">About Hospital</label>
+        <textarea name="about" rows="4"
+          class="w-full border rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+      </div>
+
+      <!-- Submit -->
+      <div class="pt-4">
+        <button type="submit"
+          class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold shadow-md transition">
+          Save Hospital
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+</body>
+</html>

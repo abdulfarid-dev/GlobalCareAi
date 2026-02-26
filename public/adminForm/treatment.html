@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add Treatment</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen p-6">
+
+  <div class="max-w-5xl mx-auto bg-white shadow-xl rounded-xl p-8">
+
+    <h2 class="text-3xl font-bold mb-6 text-blue-600">
+      Add Treatment
+    </h2>
+
+    <form id="treatmentForm" class="space-y-6">
+
+      <!-- Basic Info -->
+      <div class="grid md:grid-cols-2 gap-6">
+
+        <div>
+          <label class="block font-medium mb-1">Treatment Name</label>
+          <input type="text" name="name"
+            class="w-full border rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none" required>
+        </div>
+
+        <div>
+          <label class="block font-medium mb-1">Slug</label>
+          <input type="text" name="slug"
+            class="w-full border rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none" required>
+        </div>
+
+        <div>
+          <label class="block font-medium mb-1">Category</label>
+          <input type="text" name="category"
+            placeholder="Cardiology, Orthopedics, Oncology"
+            class="w-full border rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none">
+        </div>
+
+        <div>
+          <label class="block font-medium mb-1">Duration (Approx)</label>
+          <input type="text" name="duration"
+            placeholder="3-5 Days"
+            class="w-full border rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none">
+        </div>
+
+      </div>
+
+      <!-- Cost -->
+      <div class="grid md:grid-cols-2 gap-6">
+
+        <div>
+          <label class="block font-medium mb-1">Min Cost (USD)</label>
+          <input type="number" name="minCostUSD"
+            class="w-full border rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none">
+        </div>
+
+        <div>
+          <label class="block font-medium mb-1">Max Cost (USD)</label>
+          <input type="number" name="maxCostUSD"
+            class="w-full border rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none">
+        </div>
+
+      </div>
+
+      <!-- Related Hospital -->
+      <div>
+        <label class="block font-medium mb-1">
+          Select Hospital (Optional)
+        </label>
+
+        <select name="hospital"
+          class="w-full border rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none">
+          <option value="">-- Select Hospital --</option>
+          <!-- Dynamic load -->
+        </select>
+      </div>
+
+      <!-- Related Doctor -->
+      <div>
+        <label class="block font-medium mb-1">
+          Select Doctor (Optional)
+        </label>
+
+        <select name="doctor"
+          class="w-full border rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none">
+          <option value="">-- Select Doctor --</option>
+          <!-- Dynamic load -->
+        </select>
+      </div>
+
+      <!-- Symptoms -->
+      <div>
+        <label class="block font-medium mb-1">
+          Related Symptoms (comma separated)
+        </label>
+        <input type="text" name="symptoms"
+          placeholder="Chest pain, Breathing difficulty"
+          class="w-full border rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none">
+      </div>
+
+      <!-- Description -->
+      <div>
+        <label class="block font-medium mb-1">
+          Treatment Description
+        </label>
+        <textarea name="description" rows="4"
+          class="w-full border rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+      </div>
+
+      <!-- Submit -->
+      <div class="pt-4">
+        <button type="submit"
+          class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold shadow-md transition">
+          Save Treatment
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+</body>
+</html>
