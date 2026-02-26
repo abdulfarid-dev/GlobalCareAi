@@ -1,6 +1,6 @@
 import express from "express";
-import path from "path";
-import { fileURLToPath } from "url";
+// import path from "path";
+// import { fileURLToPath } from "url";
 
 import chatRoutes from "./modules/chat/chat.routes.js";
 // future routes
@@ -14,19 +14,22 @@ import cors from "cors";
    FIX __dirname (ESM)
 ============================== */
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+// const __filename = fileURLToPath(import.meta.url);
+// const __dirname = path.dirname(__filename);
 
 /* ==============================
    MIDDLEWARE
 ============================== */
 app.use(cors({
-  origin: ["http://localhost:3000"],
+  origin: [
+    "http://localhost:3000",
+    "https://amtf-dl8l-idhmzzf5j-abdul-farids-projects.vercel.app"
+  ],
   credentials: true
 }));
 
 app.use(express.json());
-app.use(express.static(path.join(__dirname, "../public")));
+// app.use(express.static(path.join(__dirname, "../public")));
 
 /* ==============================
    ROUTES
