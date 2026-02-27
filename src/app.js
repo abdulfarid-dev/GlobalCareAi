@@ -23,6 +23,7 @@ import cors from "cors";
 app.use(cors({
   origin: [
     "http://localhost:3000",
+    "https://amtf-dl8l.vercel.app",
     "https://amtf-dl8l-idhmzzf5j-abdul-farids-projects.vercel.app"
   ],
   credentials: true
