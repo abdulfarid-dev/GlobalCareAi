@@ -1,4 +1,3 @@
-
 import http from "http";
 import { Server } from "socket.io";
 import dotenv from "dotenv";
@@ -26,15 +25,17 @@ const server = http.createServer(app);
 ============================== */
 
 const io = new Server(server, {
-  cors: { origin: "*" }
+  cors: {
+    origin: [
+      "http://localhost:3000",
+      "https://amtf-dl8l.vercel.app",
+      "https://amtf-dl8l-idhmzzf5j-abdul-farids-projects.vercel.app"
+    ],
+    credentials: true
+  }
 });
 
 registerChatSocket(io);
-
-/* ==============================
-   START SERVER
-============================== */
-
 const PORT = process.env.PORT || 5000;
 
 server.listen(PORT, () => {
