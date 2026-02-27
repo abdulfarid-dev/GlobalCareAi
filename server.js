@@ -28,8 +28,7 @@ const io = new Server(server, {
   cors: {
     origin: [
       "http://localhost:3000",
-      "https://amtf-dl8l.vercel.app",
-      "https://amtf-dl8l-idhmzzf5j-abdul-farids-projects.vercel.app"
+      "https://amtf-dl8l.vercel.app"
     ],
     credentials: true
   }
