@@ -11,9 +11,14 @@ const app = express();
    GLOBAL MIDDLEWARE
 ============================== */
 
-// 🔥 Simple & Safe CORS (no more errors)
-app.use(cors());
-
+// ✅ CORS FIRST
+app.use(cors({
+  origin: [
+    "http://localhost:3000",
+    "https://amtf-dl8l.vercel.app"
+  ],
+  credentials: true
+}));
 // Parse JSON
 app.use(express.json());
 
