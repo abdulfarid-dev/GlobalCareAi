@@ -187,10 +187,12 @@ res.cookie("adminToken", token, {
 /* ==============================
    7️⃣ Send success response
 =============================== */
+
 return res.status(200).json({
   success: true,
   message: "Login successful",
-  role: user.role,
+  token: token,
+  role: user.role
 });
 
 } catch (error) {
