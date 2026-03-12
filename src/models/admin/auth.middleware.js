@@ -1,19 +1,15 @@
-
-
-
-
-
-
-
 import jwt from "jsonwebtoken";
 
 export const verifyAdmin = (req, res, next) => {
   try {
 
-    // -------------------------------
-    // 1️⃣ Get token from cookies
-    // -------------------------------
-    const token = req.cookies?.adminToken;
+    // 1️⃣ Token from cookies
+    let token = req.cookies?.adminToken;
+
+    // 2️⃣ Token from Authorization header (fallback)
+    if (!token && req.headers.authorization) {
+      token = req.headers.authorization.split(" ")[1];
+    }
 
     if (!token) {
       return res.status(401).json({
@@ -22,35 +18,21 @@ export const verifyAdmin = (req, res, next) => {
       });
     }
 
-    // -------------------------------
-    // 2️⃣ Verify JWT token
-    // -------------------------------
+    // 3️⃣ Verify token
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    // decoded contains:
-    // {
-    //   id: "...",
-    //   role: "admin" or "cms",
-    //   email: "..."
-    // }
-
-    // -------------------------------
-    // 3️⃣ Attach user info to request
-    // -------------------------------
+    // 4️⃣ Attach user info
     req.admin = decoded;
 
     next();
 
   } catch (error) {
-
     return res.status(401).json({
       success: false,
       message: "Invalid or expired token.",
     });
-
   }
 };
-
 
 
 
