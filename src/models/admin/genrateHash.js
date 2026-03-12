@@ -1,8 +1,9 @@
 import bcrypt from "bcryptjs";
 
-const newPassword = "faridkh9955"; // 👈 yaha apna new password likho
+const password = "admin9955";
+  // const password = "cms9955";
 
-bcrypt.hash(newPassword, 10).then((hash) => {
-  console.log("New Hashed Password:\n", hash);
-  process.exit();
+
+bcrypt.hash(password,10).then(hash=>{
+console.log(hash);
 });

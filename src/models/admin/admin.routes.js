@@ -1,34 +1,67 @@
-
 import express from "express";
 import { loginAdmin } from "./admin.controller.js";
 import { verifyAdmin } from "./auth.middleware.js";
 
 const router = express.Router();
 
+
+// -------------------------------------
+// 1️⃣ Login route (PUBLIC)
+// This route allows admin or cms user to login
+// No authentication required here
+// -------------------------------------
 router.post("/login", loginAdmin);
 
-// ADDED: Logout route to clear cookie (important for proper session destroy)
+
+// -------------------------------------
+// 2️⃣ Logout route (PUBLIC)
+// Clears the authentication cookie
+// -------------------------------------
 router.post("/logout", (req, res) => {
-  res.clearCookie("adminToken"); // ADDED: remove token from browser
-  res.json({ success: true, message: "Logged out successfully" });
-});
 
-// ADDED: Protect future admin routes easily
-router.use(verifyAdmin); 
-// ADDED: Anything below this line automatically requires admin authentication
+  // Remove JWT token from browser cookie
+  res.clearCookie("adminToken");
 
-router.get("/me", (req, res) => {
   res.json({
     success: true,
-    admin: req.admin, // ADDED: send decoded admin info
+    message: "Logged out successfully"
   });
+
 });
 
-// Example protected route structure
-// ADDED: All admin protected routes should come below router.use(verifyAdmin)
-// router.get("/enquiries", getAllEnquiries);
-// router.get("/doctors", getAllDoctors);
 
+
+
+// -------------------------------------
+// 3️⃣ Protect all routes below this line
+// verifyAdmin middleware will run first
+// It checks:
+// - token exists
+// - token valid
+// - attaches decoded user to req.admin
+// -------------------------------------
+router.use(verifyAdmin);
+
+
+// -------------------------------------
+// 4️⃣ Get current logged in admin/cms info
+// Useful for frontend to know:
+// - who is logged in
+// - role (admin or cms)
+// -------------------------------------
+router.get("/me", (req, res) => {
+
+  res.json({
+    success: true,
+    admin: req.admin
+  });
+
+});
+
+
+// -------------------------------------
+// 5️⃣ Export router
+// -------------------------------------
 export default router;
 
 
@@ -36,26 +69,3 @@ export default router;
 
 
 
-
-
-
-
-
-
-
-// import express from "express";
-// import { loginAdmin } from "./admin.controller.js";
-// import { verifyAdmin } from "./auth.middleware.js";
-
-// const router = express.Router();
-
-// router.post("/login", loginAdmin);
-
-// router.get("/me", verifyAdmin, (req, res) => {
-//   res.json({ message: "Authenticated" });
-// });
-
-
-
-
-// export default router;

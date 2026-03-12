@@ -1,16 +1,20 @@
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
-
-// Move credentials to ENV in real production
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD; 
-// hashed password stored in .env
+import Admin from "./admin.model.js"; 
+// Admin MongoDB model (admin + cms users stored here)
 
 export const loginAdmin = async (req, res) => {
   try {
+
+    // -------------------------------
+    // 1️⃣ Get login data from request
+    // -------------------------------
     const { email, password } = req.body;
 
-    // 1️⃣ Basic validation
+    // -------------------------------
+    // 2️⃣ Basic validation
+    // Ensures user sends email & password
+    // -------------------------------
     if (!email || !password) {
       return res.status(400).json({
         success: false,
@@ -18,16 +22,23 @@ export const loginAdmin = async (req, res) => {
       });
     }
 
-    // 2️⃣ Email check
-    if (email !== ADMIN_EMAIL) {
+    // -------------------------------
+    // 3️⃣ Find admin or cms user in MongoDB
+    // -------------------------------
+    const user = await Admin.findOne({ email });
+
+    if (!user) {
       return res.status(401).json({
         success: false,
         message: "Invalid credentials",
       });
     }
 
-    // 3️⃣ Password check
-    const isMatch = await bcrypt.compare(password, ADMIN_PASSWORD);
+    // -------------------------------
+    // 4️⃣ Compare entered password with hashed password
+    // stored in MongoDB
+    // -------------------------------
+    const isMatch = await bcrypt.compare(password, user.password);
 
     if (!isMatch) {
       return res.status(401).json({
@@ -36,72 +47,48 @@ export const loginAdmin = async (req, res) => {
       });
     }
 
-    // 4️⃣ Create token using ENV secret
+    // -------------------------------
+    // 5️⃣ Generate JWT token
+    // Token contains user id + role
+    // used for authentication later
+    // -------------------------------
     const token = jwt.sign(
-      { role: "admin", email },
+      { id: user._id, role: user.role, email: user.email },
       process.env.JWT_SECRET,
       { expiresIn: "1d" }
     );
 
-    // 5️⃣ Secure cookie settings
+    // -------------------------------
+    // 6️⃣ Store token in secure cookie
+    // browser automatically sends it with requests
+    // -------------------------------
     res.cookie("adminToken", token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production", // true in production
+      secure: process.env.NODE_ENV === "production",
       sameSite: "strict",
-      maxAge: 24 * 60 * 60 * 1000, // 1 day
+      maxAge: 24 * 60 * 60 * 1000,
     });
 
+    // -------------------------------
+    // 7️⃣ Send success response
+    // role is important for frontend permission
+    // -------------------------------
     return res.status(200).json({
       success: true,
       message: "Login successful",
+      token,
+      role: user.role
     });
 
   } catch (error) {
+
+    // -------------------------------
+    // 8️⃣ Server error fallback
+    // -------------------------------
     return res.status(500).json({
       success: false,
       message: "Server error",
     });
+
   }
 };
-
-
-
-
-
-
-
-
-
-// import jwt from "jsonwebtoken";
-// import bcrypt from "bcryptjs";
-// // bcrypt.hash("admin123", 10).then(console.log);
-// const ADMIN_EMAIL = "admin@alhind.com";
-// const ADMIN_PASSWORD = "$2b$10$6pAzP9/htTJV6ueQb6sGp.6nUc2cIn6LcwHsLwMbDsuaAIYsRbh5y"; 
-// // hashed version of "admin123"
-
-// export const loginAdmin = async (req, res) => {
-//   const { email, password } = req.body;
-
-//   if (email !== ADMIN_EMAIL) {
-//     return res.status(401).json({ message: "Invalid credentials" });
-//   }
-
-//   const isMatch = await bcrypt.compare(password, ADMIN_PASSWORD);
-//   if (!isMatch) {
-//     return res.status(401).json({ message: "Invalid credentials" });
-//   }
-
-//   const token = jwt.sign(
-//     { role: "admin", email },
-//     "SUPER_SECRET_KEY",
-//     { expiresIn: "1d" }
-//   );
-
-//   res.cookie("adminToken", token, {
-//     httpOnly: true,
-//     secure: false,
-//     sameSite: "lax",
-//   });
-
-//   res.json({ message: "Login successful" });
-// };

@@ -1,10 +1,18 @@
 
 
+
+
+
+
+
 import jwt from "jsonwebtoken";
 
 export const verifyAdmin = (req, res, next) => {
   try {
+
+    // -------------------------------
     // 1️⃣ Get token from cookies
+    // -------------------------------
     const token = req.cookies?.adminToken;
 
     if (!token) {
@@ -14,36 +22,34 @@ export const verifyAdmin = (req, res, next) => {
       });
     }
 
-    // 2️⃣ Verify token using ENV secret
+    // -------------------------------
+    // 2️⃣ Verify JWT token
+    // -------------------------------
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    // 3️⃣ Role check
-    if (decoded.role !== "admin") {
-      return res.status(403).json({
-        success: false,
-        message: "Forbidden. Admin access only.",
-      });
-    }
+    // decoded contains:
+    // {
+    //   id: "...",
+    //   role: "admin" or "cms",
+    //   email: "..."
+    // }
 
-    // 4️⃣ Attach admin info to request
+    // -------------------------------
+    // 3️⃣ Attach user info to request
+    // -------------------------------
     req.admin = decoded;
 
     next();
+
   } catch (error) {
+
     return res.status(401).json({
       success: false,
       message: "Invalid or expired token.",
     });
+
   }
 };
-
-
-
-
-
-
-
-
 
 
 

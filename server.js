@@ -1,29 +1,21 @@
 import http from "http";
 import { Server } from "socket.io";
 import dotenv from "dotenv";
-
 import app from "./src/app.js";
 import { connectDB } from "./src/config/db.js";
 import registerChatSocket from "./src/sockets/chat.socket.js";
-
 dotenv.config();
-
 /* ==============================
    CONNECT DATABASE
 ============================== */
-
 await connectDB();
-
 /* ==============================
    CREATE HTTP SERVER
 ============================== */
-
 const server = http.createServer(app);
-
 /* ==============================
    SOCKET INITIALIZATION
 ============================== */
-
 const io = new Server(server, {
   cors: {
     origin: [
@@ -33,13 +25,12 @@ const io = new Server(server, {
     credentials: true
   }
 });
-
 registerChatSocket(io);
 const PORT = process.env.PORT || 5000;
-
 server.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
 });
+
 
 
 
