@@ -8,11 +8,16 @@ const app = express();
    GLOBAL MIDDLEWARE
 ============================== */
 // ✅ CORS FIRST
+// app.use(cors({
+//   origin: [
+//     "http://localhost:3000",
+//     "https://amtf-dl8l.vercel.app"
+    
+//   ],
+//   credentials: true
+// }));
 app.use(cors({
-  origin: [
-    "http://localhost:3000",
-    "https://amtf-dl8l.vercel.app"
-  ],
+  origin: true,
   credentials: true
 }));
 // Parse JSON
