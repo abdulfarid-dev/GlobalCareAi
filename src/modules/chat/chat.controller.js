@@ -1,5 +1,10 @@
 import { generateRAGResponse } from "./rag.service.js";
 import Chat from "../../models/chat.model.js";
+import { detectTrackedTreatment } from "./policy.js";
+
+export const renderChatPage = (req, res) => {
+  res.render("chat");
+};
 
 export const chatWithAI = async (req, res) => {
   try {
@@ -12,12 +17,17 @@ export const chatWithAI = async (req, res) => {
       });
     }
 
-    // 🔹 Streaming headers
     res.setHeader("Content-Type", "text/plain");
     res.setHeader("Transfer-Encoding", "chunked");
 
-    // 🔹 Call RAG service with streaming
     let fullReply = "";
+    const detectedTreatment = detectTrackedTreatment(message);
+
+    if (detectedTreatment) {
+      const treatmentHeader = `TREATMENT_DETECTED: ${detectedTreatment}\n`;
+      fullReply += treatmentHeader;
+      res.write(treatmentHeader);
+    }
 
     const stream = await generateRAGResponse(message);
 
@@ -26,18 +36,16 @@ export const chatWithAI = async (req, res) => {
 
       if (content) {
         fullReply += content;
-        res.write(content); // 🔥 Real-time streaming
+        res.write(content);
       }
     }
 
-    // 🔹 Save to DB AFTER streaming complete
     await Chat.create({
       userMessage: message,
       aiReply: fullReply,
     });
 
     res.end();
-
   } catch (error) {
     console.error("Chat Error:", error.message);
     res.status(500).end("Server Error");

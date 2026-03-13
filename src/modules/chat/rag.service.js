@@ -3,6 +3,7 @@ import { searchSimilarDocuments } from "./vector.service.js";
 import { openai } from "../../config/openai.js";
 import { buildPrompt } from "./prompt.builder.js";
 import { isMedicalQuery } from "./domain.guard.js";
+import { GLOBALCARE_POLICY_PROMPT, requiresHumanSupport } from "./policy.js";
 
 
 
@@ -16,7 +17,7 @@ console.log("🚀 RAG Service Running...");
 // 🔹 Generic fallback (Medical but not in DB)
 const getGenericResponseStream = async (userMessage) => {
   const prompt = `
-You are AlhindMedicare AI.
+${GLOBALCARE_POLICY_PROMPT}
 
 User Question:
 ${userMessage}
@@ -41,6 +42,27 @@ Do NOT invent hospital or doctor names.
 
 export const generateRAGResponse = async (userMessage) => {
   try {
+    if (requiresHumanSupport(userMessage)) {
+      return await openai.chat.completions.create({
+        model: "gpt-4o-mini",
+        temperature: 0.2,
+        max_tokens: 120,
+        stream: true,
+        messages: [
+          {
+            role: "system",
+            content: `${GLOBALCARE_POLICY_PROMPT}
+For this response, output EXACTLY two lines:
+Line 1: HUMAN_SUPPORT_REQUIRED
+Line 2: A brief explanation in the user's language that a medical coordinator will assist.`,
+          },
+          {
+            role: "user",
+            content: `User message: ${userMessage}`,
+          },
+        ],
+      });
+    }
 
     // 🔒 STEP 0 — Domain Guard
     const classification = await isMedicalQuery(userMessage);
@@ -52,9 +74,13 @@ export const generateRAGResponse = async (userMessage) => {
         stream: true,
         messages: [
           {
+            role: "system",
+            content: GLOBALCARE_POLICY_PROMPT
+          },
+          {
             role: "user",
-            content: "Say hello and introduce yourself as AlhindMedicare AI assistant."
-          }
+            content: "Say hello and introduce yourself as GlobalCare AI assistant."
+          },
         ],
       });
     }
@@ -65,9 +91,13 @@ export const generateRAGResponse = async (userMessage) => {
         stream: true,
         messages: [
           {
+            role: "system",
+            content: GLOBALCARE_POLICY_PROMPT
+          },
+          {
             role: "user",
             content: "Tell user politely that only medical tourism queries are supported."
-          }
+          },
         ],
       });
     }
@@ -116,6 +146,10 @@ console.log("🏥 Top Recommendation:", rankedResults[0]);
       stream: true, // 🔥 REAL STREAM
       messages: [
         {
+          role: "system",
+          content: GLOBALCARE_POLICY_PROMPT,
+        },
+        {
           role: "user",
           content: finalPrompt,
         },
@@ -129,6 +163,10 @@ console.log("🏥 Top Recommendation:", rankedResults[0]);
       model: "gpt-4o-mini",
       stream: true,
       messages: [
+        {
+          role: "system",
+          content: GLOBALCARE_POLICY_PROMPT,
+        },
         {
           role: "user",
           content: "Apologize briefly and say something went wrong."

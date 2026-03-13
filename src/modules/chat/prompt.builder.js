@@ -1,6 +1,8 @@
+import { GLOBALCARE_POLICY_PROMPT } from "./policy.js";
+
 export const buildPrompt = (context, userMessage) => {
   return `
-You are AlhindMedicare AI Assistant.
+${GLOBALCARE_POLICY_PROMPT}
 
 Answer ONLY from the provided database context.
 If context is not relevant, give general medical tourism guidance.
